@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LuizStores{% endblock %}</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f5f5f5;">
+    <!-- Main Container -->
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f5f5f5;">
+        <tr>
+            <td align="center" style="padding: 40px 20px;">
+                <!-- Email Card -->
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 450px; background-color: #ffffff; border: 1px solid #e5e5e5; border-radius: 8px;">
+                    
+                    <!-- Header -->
+                    <tr>
+                        <td align="center" style="padding: 40px 40px 30px 40px;">
+                            <h1 style="margin: 0; font-size: 28px; font-weight: bold; font-style: italic; color: #000000;">
+                                LuizStores
+                            </h1>
+                        </td>
+                    </tr>
+                    
+                    <!-- Content -->
+                    <tr>
+                        <td style="padding: 0 40px 40px 40px;">
+                            {% block content %}{% endblock %}
+                        </td>
+                    </tr>
+                    
+                </table>
+                
+                <!-- Footer -->
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 450px;">
+                    <tr>
+                        <td align="center" style="padding: 30px 20px; border-top: 1px solid #e5e5e5;">
+                            <p style="margin: 0; font-size: 12px; color: #666666;">
+                                © 2024 LuizStores. 
+                                <a href="https://luizstores.vercel.app/privacy" style="color: #666666; text-decoration: none;">Privacy Policy</a> | 
+                                <a href="https://luizstores.vercel.app/terms" style="color: #666666; text-decoration: none;">Terms of Service</a>
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+                
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

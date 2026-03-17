@@ -1,0 +1,108 @@
+{% extends "email/main.html" %}
+
+{% block title %}Welcome to LuizStores{% endblock %}
+
+{% block content %}
+<!-- Title -->
+<h2 style="margin: 0 0 20px 0; font-size: 24px; font-weight: bold; font-style: italic; color: #000000; text-align: center;">
+    Welcome to LuizStores!
+</h2>
+
+<!-- Greeting -->
+<p style="margin: 0 0 20px 0; font-size: 16px; color: #333333; text-align: center;">
+    Hi {{ user_name }},
+</p>
+
+<!-- Success Message -->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+    <tr>
+        <td align="center" style="padding: 20px 0;">
+            <!-- Checkmark Icon -->
+            <div style="width: 60px; height: 60px; background-color: #22c55e; border-radius: 50%; display: inline-block; text-align: center; line-height: 60px;">
+                <span style="color: #ffffff; font-size: 30px;">✓</span>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<p style="margin: 0 0 25px 0; font-size: 16px; color: #333333; text-align: center;">
+    Your email has been verified successfully!
+</p>
+
+{% if user_role == 'seller' %}
+<!-- Seller Welcome Message -->
+<div style="background-color: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 16px; margin: 0 0 25px 0;">
+    <p style="margin: 0 0 10px 0; font-size: 14px; font-weight: 600; color: #92400e;">
+        🏪 Seller Account
+    </p>
+    <p style="margin: 0; font-size: 14px; color: #92400e;">
+        Your seller account is pending approval. Our team will review your account and notify you once approved. This usually takes 1-2 business days.
+    </p>
+</div>
+
+<p style="margin: 0 0 25px 0; font-size: 14px; color: #666666; text-align: center;">
+    In the meantime, feel free to explore our platform and prepare your product listings.
+</p>
+
+{% else %}
+<!-- Buyer Welcome Message -->
+<p style="margin: 0 0 25px 0; font-size: 14px; color: #666666; text-align: center;">
+    You can now browse products, add items to your wishlist, and make purchases.
+</p>
+
+<!-- What You Can Do -->
+<div style="background-color: #f9fafb; border-radius: 6px; padding: 20px; margin: 0 0 25px 0;">
+    <p style="margin: 0 0 15px 0; font-size: 14px; font-weight: 600; color: #333333;">
+        Here's what you can do:
+    </p>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+        <tr>
+            <td style="padding: 8px 0; font-size: 14px; color: #666666;">
+                🛍️ Browse thousands of products
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 8px 0; font-size: 14px; color: #666666;">
+                ❤️ Save favorites to your wishlist
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 8px 0; font-size: 14px; color: #666666;">
+                🛒 Shop securely with multiple payment options
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 8px 0; font-size: 14px; color: #666666;">
+                📦 Track your orders in real-time
+            </td>
+        </tr>
+    </table>
+</div>
+{% endif %}
+
+<!-- CTA Button -->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+    <tr>
+        <td align="center">
+            <a href="https://luizstores.vercel.app/dashboard" 
+               style="display: inline-block; width: 100%; max-width: 300px; padding: 16px 24px; background-color: #000000; color: #ffffff; font-size: 16px; font-weight: 600; text-align: center; text-decoration: none; border-radius: 6px; box-sizing: border-box;">
+                Go to Dashboard
+            </a>
+        </td>
+    </tr>
+</table>
+
+<!-- Support -->
+<p style="margin: 30px 0 0 0; font-size: 13px; color: #999999; text-align: center;">
+    Need help? Contact us at 
+    <a href="mailto:support@luizstores.com" style="color: #000000; text-decoration: underline;">
+        support@luizstores.com
+    </a>
+</p>
+
+<!-- Signature -->
+<p style="margin: 20px 0 0 0; font-size: 14px; color: #666666; text-align: center;">
+    Happy shopping!<br>
+    <strong>The LuizStores Team</strong>
+</p>
+{% endblock %}

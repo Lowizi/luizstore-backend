@@ -1,0 +1,72 @@
+{% extends "email/main.html" %}
+
+{% block title %}Email Confirmation - LuizStores{% endblock %}
+
+{% block content %}
+<!-- Title -->
+<h2 style="margin: 0 0 20px 0; font-size: 24px; font-weight: bold; font-style: italic; color: #000000; text-align: center;">
+    Email Confirmation
+</h2>
+
+<!-- Subtitle -->
+<p style="margin: 0 0 8px 0; font-size: 14px; color: #666666; text-align: center;">
+    Please enter the 6-digit code we sent to:
+</p>
+
+<!-- Email Address -->
+<p style="margin: 0 0 30px 0; font-size: 16px; font-weight: 600; color: #000000; text-align: center;">
+    {{ user_email }}
+</p>
+
+<!-- OTP Code Display -->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+    <tr>
+        <td align="center" style="padding: 0 0 30px 0;">
+            <table role="presentation" cellspacing="8" cellpadding="0" border="0">
+                <tr>
+                    {% for digit in otp_code %}
+                    <td style="width: 45px; height: 50px; border: 1px solid #d1d5db; border-radius: 6px; text-align: center; vertical-align: middle;">
+                        <span style="font-size: 24px; font-weight: 500; color: #000000;">{{ digit }}</span>
+                    </td>
+                    {% endfor %}
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<!-- Alternative: Show code as text for easier copy -->
+<p style="margin: 0 0 30px 0; font-size: 14px; color: #666666; text-align: center;">
+    Or copy this code: <strong style="color: #000000; font-size: 18px; letter-spacing: 3px;">{{ otp_code }}</strong>
+</p>
+
+<!-- Expiry Notice -->
+<p style="margin: 0 0 30px 0; font-size: 13px; color: #999999; text-align: center;">
+    This code will expire in {{ otp_expire_minutes }} minutes.
+</p>
+
+<!-- Resend Notice -->
+<p style="margin: 0 0 30px 0; font-size: 14px; color: #666666; text-align: center;">
+    Didn't receive the code? 
+    <a href="https://luizstores.vercel.app/verify-email" style="color: #000000; text-decoration: underline; font-weight: 500;">
+        Resend Code
+    </a>
+</p>
+
+<!-- Verify Button -->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+    <tr>
+        <td align="center">
+            <a href="https://luizstores.vercel.app/verify-email" 
+               style="display: inline-block; width: 100%; max-width: 300px; padding: 16px 24px; background-color: #000000; color: #ffffff; font-size: 16px; font-weight: 600; text-align: center; text-decoration: none; border-radius: 6px; box-sizing: border-box;">
+                Verify Email
+            </a>
+        </td>
+    </tr>
+</table>
+
+<!-- Security Notice -->
+<p style="margin: 30px 0 0 0; font-size: 12px; color: #999999; text-align: center;">
+    If you didn't create an account with LuizStores, please ignore this email.
+</p>
+{% endblock %}

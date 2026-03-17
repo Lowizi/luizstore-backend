@@ -1,0 +1,67 @@
+# LuizStores Docker Compose
+# Run with: docker-compose up --build
+# Uses local PostgreSQL database on host machine
+
+version: '3.8'
+
+services:
+  # Redis (for caching and Celery)
+  luizstores-redis:
+    image: redis:7-alpine
+    container_name: luizstores-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Django Backend API
+  luizstores-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: luizstores-api
+    restart: unless-stopped
+    ports:
+      - "8002:8000"
+    env_file:
+      - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      luizstores-redis:
+        condition: service_healthy
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    command: >
+      sh -c "python manage.py makemigrations --noinput &&
+             python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             gunicorn core.wsgi:application -c gunicorn.conf.py"
+
+  # Celery Worker (async tasks - emails)
+  luizstores-celery:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: luizstores-celery
+    restart: unless-stopped
+    env_file:
+      - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      luizstores-redis:
+        condition: service_healthy
+    command: celery -A core worker --loglevel=info
+
+volumes:
+  redis_data:
+  static_volume:
+  media_volume:
