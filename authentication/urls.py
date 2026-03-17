@@ -1,5 +1,5 @@
 """
-URL patterns for accounts app.
+URL patterns for authentication app.
 """
 
 from django.urls import include, path

@@ -51,7 +51,7 @@ INSTALLED_APPS = [
     "cloudinary",
     "drf_spectacular",
     # Local apps
-    "accounts",
+    "authentication",
     # 'products',  # Phase 2
     # 'orders',    # Phase 3
 ]
@@ -121,7 +121,7 @@ else:
     }
 
 # Custom User Model
-AUTH_USER_MODEL = "accounts.User"
+AUTH_USER_MODEL = "authentication.User"
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -177,7 +177,7 @@ REST_FRAMEWORK = {
         "user": "1000/hour",
     },
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "EXCEPTION_HANDLER": "accounts.exception_handler.custom_exception_handler",
+    "EXCEPTION_HANDLER": "authentication.exception_handler.custom_exception_handler",
 }
 
 # API Documentation Settings

@@ -17,7 +17,7 @@ def health_check(request):
 urlpatterns = [
     path("", health_check, name="health_check"),
     path("admin/", admin.site.urls),
-    path("api/auth/", include("accounts.urls")),
+    path("api/auth/", include("authentication.urls")),
     # path('api/products/', include('products.urls')),  # Phase 2
     # path('api/orders/', include('orders.urls')),      # Phase 3
     # API Documentation

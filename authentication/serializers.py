@@ -1,10 +1,5 @@
 """
-Serializers for User authentication and profile.
-
-Serializers handle:
-- Data validation
-- Data transformation (Python <-> JSON)
-- Password hashing on signup
+Serializers for User authentication and profile (moved from accounts).
 """
 
 from django.contrib.auth import get_user_model
@@ -18,20 +13,6 @@ User = get_user_model()
 class StandardResponseSerializer(serializers.Serializer):
     """
     Standard API response wrapper serializer.
-
-    All API responses follow this format:
-    {
-        "status": 200,
-        "message": "Success message",
-        "data": {...}  // optional
-    }
-
-    Usage:
-        return StandardResponseSerializer.response(
-            message="Success",
-            data=UserSerializer(user).data,
-            status_code=200
-        )
     """
 
     status = serializers.IntegerField()
@@ -40,17 +21,6 @@ class StandardResponseSerializer(serializers.Serializer):
 
     @classmethod
     def response(cls, message: str, data=None, status_code: int = 200):
-        """
-        Create a standardized Response object.
-
-        Args:
-            message: Response message
-            data: Optional data payload (dict, serializer.data, or None)
-            status_code: HTTP status code
-
-        Returns:
-            DRF Response object with standardized format
-        """
         from rest_framework.response import Response
 
         response_data = {
@@ -64,11 +34,6 @@ class StandardResponseSerializer(serializers.Serializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    """
-    Serializer for User model.
-    Used for returning user data in responses.
-    """
-
     class Meta:
         model = User
         fields = [
@@ -81,7 +46,6 @@ class UserSerializer(serializers.ModelSerializer):
             "is_seller_approved",
             "date_joined",
         ]
-        # Users should not be able to modify their role or email verification status
         read_only_fields = [
             "id",
             "date_joined",
@@ -92,15 +56,6 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class SignupSerializer(serializers.ModelSerializer):
-    """
-    Serializer for user registration.
-
-    Validates:
-    - Email uniqueness
-    - Password strength
-    - Role is buyer or seller (admin created manually)
-    """
-
     password = serializers.CharField(
         write_only=True,
         required=True,
@@ -123,7 +78,6 @@ class SignupSerializer(serializers.ModelSerializer):
         ]
 
     def validate_role(self, value):
-        """Ensure only buyer or seller can sign up (no admin signup)."""
         if value not in ["buyer", "seller"]:
             raise serializers.ValidationError(
                 'Role must be either "buyer" or "seller".'
@@ -131,7 +85,6 @@ class SignupSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
-        """Validate that passwords match."""
         if attrs["password"] != attrs["password_confirm"]:
             raise serializers.ValidationError(
                 {"password_confirm": "Passwords do not match."}
@@ -139,35 +92,15 @@ class SignupSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        """Create user with hashed password."""
         validated_data.pop("password_confirm")
         user = User.objects.create_user(**validated_data)
         return user
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """
-    Custom JWT token serializer.
-
-    Returns standard API response format:
-    {
-        "status": 200,
-        "message": "Login successful",
-        "data": {
-            "access": "...",
-            "refresh": "...",
-            "user": {...}
-        }
-    }
-    """
-
     def validate(self, attrs):
         data = super().validate(attrs)
-
-        # Cast to our User model for type checking
         user: User = self.user  # type: ignore[assignment]
-
-        # Return tokens and user payload (view will wrap into standard response)
         return {
             "access": data["access"],
             "refresh": data["refresh"],
@@ -183,10 +116,6 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 
 class ChangePasswordSerializer(serializers.Serializer):
-    """
-    Serializer for password change.
-    """
-
     new_password = serializers.CharField(
         required=True,
         write_only=True,
@@ -206,10 +135,6 @@ class ChangePasswordSerializer(serializers.Serializer):
 
 
 class EmailVerificationSerializer(serializers.Serializer):
-    """
-    Serializer for email verification OTP.
-    """
-
     email = serializers.EmailField(required=False)
     code = serializers.CharField(required=True, min_length=6, max_length=6)
 
@@ -219,20 +144,13 @@ class EmailVerificationSerializer(serializers.Serializer):
         return value
 
     def validate(self, attrs):
-        # If user is unauthenticated, email must be provided
         if "email" not in attrs or not attrs.get("email"):
             return attrs
         return attrs
 
 
 class LogoutSerializer(serializers.Serializer):
-    """
-    Serializer for logout request.
-    """
-
-    refresh = serializers.CharField(
-        required=True, help_text="JWT refresh token to blacklist"
-    )
+    refresh = serializers.CharField(required=True, help_text="JWT refresh token to blacklist")
 
 
 class ResendVerificationSerializer(serializers.Serializer):
@@ -240,11 +158,4 @@ class ResendVerificationSerializer(serializers.Serializer):
 
 
 class ResendPasswordSerializer(serializers.Serializer):
-    """
-    Serializer for resend-password endpoint.
-
-    Accepts only `email` and is used to send a password-change OTP
-    to an already verified user.
-    """
-
     email = serializers.EmailField()

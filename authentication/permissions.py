@@ -1,16 +1,5 @@
 """
-Custom Permissions for LuizStores.
-
-Authorization: "What are you allowed to do?"
-- Buyer → view products, place orders
-- Seller → create/update own products
-- Admin → everything
-
-Usage:
-    from accounts.permissions import IsSeller, IsAdmin
-
-    class ProductCreateView(APIView):
-        permission_classes = [IsAuthenticated, IsSeller]
+Custom Permissions for LuizStores (moved from accounts).
 """
 
 from rest_framework import permissions

@@ -1,13 +1,5 @@
 """
-Celery tasks for accounts app.
-
-Tasks run asynchronously in the background:
-- Email sending with HTML templates
-- Heavy processing
-
-Usage:
-    from accounts.tasks import send_verification_email
-    send_verification_email.delay(user_id, otp)
+Celery tasks for authentication app (moved from accounts).
 """
 
 from celery import shared_task
@@ -29,17 +21,9 @@ def get_from_email():
 
 @shared_task
 def send_verification_email(user_id: int, otp: str):
-    """
-    Send email verification OTP to user with HTML template.
-
-    Args:
-        user_id: The ID of the user
-        otp: 6-digit verification code
-    """
     try:
         user = User.objects.get(id=user_id)
 
-        # log OTP clearly
         logger.info(f"[OTP] {otp}")
         logger.info(
             f"[OTP] User: {user.email} | OTP: {otp} | Expires in: {settings.OTP_EXPIRE_MINUTES} min"
@@ -47,7 +31,6 @@ def send_verification_email(user_id: int, otp: str):
 
         subject = "Verify Your Email - LuizStores"
 
-        # Context for the template
         context = {
             "user_name": user.get_short_name(),
             "user_email": user.email,
@@ -55,11 +38,9 @@ def send_verification_email(user_id: int, otp: str):
             "otp_expire_minutes": settings.OTP_EXPIRE_MINUTES,
         }
 
-        # Render HTML template
         html_content = render_to_string("email/verification.html", context)
-        text_content = strip_tags(html_content)  # Fallback plain text
+        text_content = strip_tags(html_content)
 
-        # Create email with HTML
         email = EmailMultiAlternatives(
             subject=subject,
             body=text_content,
@@ -82,29 +63,20 @@ def send_verification_email(user_id: int, otp: str):
 
 @shared_task
 def send_welcome_email(user_id: int):
-    """
-    Send welcome email after email verification with HTML template.
-
-    Args:
-        user_id: The ID of the user
-    """
     try:
         user = User.objects.get(id=user_id)
 
         subject = "Welcome to LuizStores!"
 
-        # Context for the template
         context = {
             "user_name": user.get_short_name(),
             "user_email": user.email,
             "user_role": getattr(user, "role", "buyer"),
         }
 
-        # Render HTML template
         html_content = render_to_string("email/welcome.html", context)
         text_content = strip_tags(html_content)
 
-        # Create email with HTML
         email = EmailMultiAlternatives(
             subject=subject,
             body=text_content,
@@ -127,33 +99,22 @@ def send_welcome_email(user_id: int):
 
 @shared_task
 def send_password_reset_email(user_id: int, reset_token: str):
-    """
-    Send password reset email with HTML template.
-
-    Args:
-        user_id: The ID of the user
-        reset_token: Password reset token
-    """
     try:
         user = User.objects.get(id=user_id)
 
-        # In production, use the actual frontend URL
         reset_url = f"https://luizstores.vercel.app/reset-password?token={reset_token}"
 
         subject = "Reset Your Password - LuizStores"
 
-        # Context for the template
         context = {
             "user_name": user.get_short_name(),
             "user_email": user.email,
             "reset_url": reset_url,
         }
 
-        # Render HTML template
         html_content = render_to_string("email/password_reset.html", context)
         text_content = strip_tags(html_content)
 
-        # Create email with HTML
         email = EmailMultiAlternatives(
             subject=subject,
             body=text_content,
@@ -176,10 +137,6 @@ def send_password_reset_email(user_id: int, reset_token: str):
 
 @shared_task
 def send_password_change_otp(user_id: int, otp: str):
-    """
-    Send OTP for password change verification.
-    Uses a dedicated template `email/password_change_otp.html`.
-    """
     try:
         user = User.objects.get(id=user_id)
 

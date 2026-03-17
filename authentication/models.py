@@ -1,17 +1,5 @@
 """
-Custom User Model for LuizStores.
-
-Key Design Decisions:
-1. Email-based authentication (no username)
-2. Single User table with role field (buyer/seller/admin)
-3. AbstractBaseUser for full control over authentication
-4. PermissionsMixin for Django's permission system
-
-Why one User model with roles?
-- One login system
-- One JWT system
-- Cleaner permissions
-- Scales better than separate user models
+Custom User Model for LuizStores (moved from accounts).
 """
 
 from django.contrib.auth.models import (

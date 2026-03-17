@@ -1,5 +1,5 @@
 """
-Admin configuration for accounts app.
+Admin configuration for authentication app.
 """
 
 from django.contrib import admin

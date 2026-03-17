@@ -7,7 +7,7 @@ Celery handles async tasks like:
 - Scheduled jobs (with Celery Beat)
 
 Usage:
-    from accounts.tasks import send_welcome_email
+    from authentication.tasks import send_welcome_email
     send_welcome_email.delay(user_id)
 """
 

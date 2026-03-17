@@ -61,13 +61,10 @@ staticfiles/
 mediafiles/
 
 # Environment variables
-.env
-.env.local
 .env.*.local
 .env.docker
 
 # IDE
-.vscode/
 .idea/
 *.swp
 *.swo
@@ -82,3 +79,5 @@ celerybeat.pid
 
 # Redis dump
 dump.rdb
+config.bat
+node_modules

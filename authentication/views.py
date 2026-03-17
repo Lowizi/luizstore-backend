@@ -1,11 +1,5 @@
 """
-API Views for authentication.
-
-Authentication: "Who are you?"
-- Signup
-- Login (JWT)
-- Email verification
-- Password reset
+API Views for authentication (moved from accounts).
 """
 
 import logging
@@ -77,25 +71,17 @@ class AuthViewSet(GenericViewSet):
     @extend_schema(tags=["Auth - Signup"])
     @action(detail=False, methods=["post"])
     def signup(self, request):
-        """
-        User registration endpoint.
-
-        POST /api/auth/signup/
-        """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
 
-        # Generate and store OTP in Redis
         otp = "".join([str(random.randint(0, 9)) for _ in range(6)])
         cache_key = f"email_otp_{user.id}"
         cache.set(cache_key, otp, timeout=settings.OTP_EXPIRE_SECONDS)
 
-        # Log OTP for local testing (also plain OTP to ensure visibility)
         logger.info(f"[OTP-API] Generated OTP for {user.email}: {otp}")
         print(f"OTP_API:{otp}")
 
-        # Send verification email asynchronously
         send_verification_email.delay(user.id, otp)  # type: ignore
 
         return StandardResponseSerializer.response(
@@ -107,11 +93,6 @@ class AuthViewSet(GenericViewSet):
     @extend_schema(tags=["Auth - Login"])
     @action(detail=False, methods=["post"])
     def login(self, request):
-        """
-        JWT Login endpoint.
-
-        POST /api/auth/login/
-        """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return StandardResponseSerializer.response(
@@ -127,11 +108,6 @@ class AuthViewSet(GenericViewSet):
     )
     @action(detail=False, methods=["post"])
     def logout(self, request):
-        """
-        Logout endpoint - blacklists the refresh token.
-
-        POST /api/auth/logout/
-        """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -155,15 +131,9 @@ class AuthViewSet(GenericViewSet):
     )
     @action(detail=False, methods=["post"], url_path="verify-email")
     def verify_email(self, request):
-        """
-        Email verification endpoint.
-
-        POST /api/auth/verify-email/
-        """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        # Support both authenticated users and unauthenticated verification
         code = serializer.validated_data["code"]
         email = serializer.validated_data.get("email")
 
@@ -198,12 +168,10 @@ class AuthViewSet(GenericViewSet):
             )
 
         user.is_email_verified = True
-        # Ensure the flag is persisted correctly
         user.save(update_fields=["is_email_verified"])
         cache.delete(cache_key)
 
         send_welcome_email.delay(user.id)  # type: ignore
-        # Issue JWT tokens on successful verification
         refresh = RefreshToken.for_user(user)
         tokens = {
             "access": str(refresh.access_token),
@@ -223,12 +191,6 @@ class AuthViewSet(GenericViewSet):
     )
     @action(detail=False, methods=["post"], url_path="verify-password")
     def verify_password(self, request):
-        """
-        Verify OTP sent for password verification (authenticated flow).
-
-        POST /api/auth/verify-password/
-        Payload: {"code": "123456"}
-        """
         serializer = EmailVerificationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         code = serializer.validated_data["code"]
@@ -254,9 +216,7 @@ class AuthViewSet(GenericViewSet):
                 message="Invalid OTP code.", status_code=status.HTTP_400_BAD_REQUEST
             )
 
-        # Mark that the user has verified OTP for password change (short-lived)
         cache.delete(cache_key)
-        # If there's a pending password, apply it now
         pending_key = f"password_pending_{user.id}"
         pending_password = cache.get(pending_key)
         if pending_password:
@@ -268,7 +228,6 @@ class AuthViewSet(GenericViewSet):
                 status_code=status.HTTP_200_OK,
             )
 
-        # Otherwise just mark verification flag briefly (compat)
         cache.set(
             f"password_verified_{user.id}",
             True,
@@ -294,11 +253,6 @@ class AuthViewSet(GenericViewSet):
         permission_classes=[AllowAny],
     )
     def resend_verification(self, request):
-        """
-        Resend verification OTP.
-        POST /api/auth/resend-verification/
-        Payload: {"email": "user@example.com"}
-        """
         serializer = ResendVerificationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"]
@@ -317,7 +271,6 @@ class AuthViewSet(GenericViewSet):
         otp = "".join([str(random.randint(0, 9)) for _ in range(6)])
         cache_key = f"email_otp_{user.id}"
         cache.set(cache_key, otp, timeout=settings.OTP_EXPIRE_SECONDS)
-        # Log OTP for local testing (also plain OTP for visibility)
         logger.info(f"[OTP-API] Resend OTP for {user.email}: {otp}")
         print(f"OTP_API:{otp}")
         send_verification_email.delay(user.id, otp)  # type: ignore
@@ -335,12 +288,6 @@ class AuthViewSet(GenericViewSet):
     )
     @action(detail=False, methods=["post"], url_path="resend-password")
     def resend_password(self, request):
-        """
-        Resend password flow.
-
-        - mode=email_reset (unauthenticated): requires `email` -> sends password reset link/token
-        - mode=password_verification (authenticated): sends OTP for password verification to current user
-        """
         serializer = ResendPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"]
@@ -359,11 +306,9 @@ class AuthViewSet(GenericViewSet):
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Send OTP for password change to the user's email
         otp = "".join([str(random.randint(0, 9)) for _ in range(6)])
         cache_key = f"password_otp_{user.id}"
         cache.set(cache_key, otp, timeout=settings.OTP_EXPIRE_SECONDS)
-        # do not expose OTP in production logs, kept here for dev/debug
         logger.info(f"[PASSWORD-OTP] OTP for {user.email}: {otp}")
         print(f"PASSWORD_OTP:{otp}")
         send_password_change_otp.delay(user.id, otp)  # type: ignore
@@ -375,11 +320,6 @@ class AuthViewSet(GenericViewSet):
     @extend_schema(tags=["Auth - Profile"])
     @action(detail=False, methods=["get"])
     def profile(self, request):
-        """
-        Get current user's profile.
-
-        GET /api/auth/profile/
-        """
         serializer = self.get_serializer(request.user)
         return StandardResponseSerializer.response(
             message="Profile retrieved successfully.",
@@ -390,11 +330,6 @@ class AuthViewSet(GenericViewSet):
     @extend_schema(tags=["Auth - Profile"])
     @action(detail=False, methods=["put", "patch"], url_path="profile/update")
     def update_profile(self, request):
-        """
-        Update current user's profile.
-
-        PUT /api/auth/profile/update/
-        """
         serializer = self.get_serializer(request.user, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
@@ -412,11 +347,6 @@ class AuthViewSet(GenericViewSet):
     )
     @action(detail=False, methods=["post"], url_path="change-password")
     def change_password(self, request):
-        """
-        Change password endpoint.
-
-        POST /api/auth/change-password/
-        """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -427,12 +357,10 @@ class AuthViewSet(GenericViewSet):
                 status_code=status.HTTP_401_UNAUTHORIZED,
             )
 
-        # Generate OTP and cache the new password until OTP verification
         otp = "".join([str(random.randint(0, 9)) for _ in range(6)])
         cache_key = f"password_otp_{user.id}"
         cache.set(cache_key, otp, timeout=settings.OTP_EXPIRE_SECONDS)
 
-        # Cache the pending new password (short-lived)
         pending_key = f"password_pending_{user.id}"
         cache.set(
             pending_key,
@@ -445,7 +373,6 @@ class AuthViewSet(GenericViewSet):
         )
         print(f"PASSWORD_CHANGE_OTP:{otp}")
 
-        # Send OTP email using password change template
         send_password_change_otp.delay(user.id, otp)  # type: ignore
 
         return StandardResponseSerializer.response(
@@ -454,8 +381,5 @@ class AuthViewSet(GenericViewSet):
         )
 
 
-# Keep TokenObtainPairView for token refresh (SimpleJWT's built-in)
 class LoginView(TokenObtainPairView):
-    """Alternative login using SimpleJWT's TokenObtainPairView."""
-
     serializer_class = CustomTokenObtainPairSerializer
